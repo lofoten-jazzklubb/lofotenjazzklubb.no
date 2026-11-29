@@ -163,6 +163,10 @@ content:
         label: Billettlenke
         type: string
         description: "Lenke til billettsalg. Vises som en 'Kjøp billett'-knapp på arrangementssiden."
+      - name: facebookUrl
+        label: Facebook-lenke
+        type: string
+        description: "Lenke til Facebook-arrangementet. Vises som en 'Facebook'-knapp på arrangementssiden."
       - name: pubDate
         label: Publiseringsdato
         type: date

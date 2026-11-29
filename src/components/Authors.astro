@@ -35,12 +35,14 @@ const validAuthors = allAuthors.filter((a) =>
               class:list={["skew-x-6", size === "sm" ? "w-8" : "w-16"]}
             />
           ) : (
-            <div class="h-10 w-10 skew-x-6 bg-blue-200" />
+            <div
+              class:list={[
+                "skew-x-6 bg-blue-200",
+                size === "sm" ? "h-8 w-8" : "h-16 w-16",
+              ]}
+            />
           )}
-          <span>
-            {index > 0 && ", "}
-            {author.data.name}
-          </span>
+          <span>{author.data.name}</span>
         </>
       ))}
     </div>

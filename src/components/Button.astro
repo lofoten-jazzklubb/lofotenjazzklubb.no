@@ -1,0 +1,47 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+import Link from "./Link.astro";
+
+/**
+ * Pill-shaped, skewed call-to-action button — Kjøp billett, Facebook,
+ * Bli medlem. The skew and the hover-straighten animation live here so every
+ * button behaves the same; variants only differ in colors. Extra classes
+ * (sizing, margins) come through `class` from the call site.
+ */
+interface Props extends HTMLAttributes<"a"> {
+  href: string;
+  /** primary: filled blue. secondary: outline that fills on hover. */
+  variant?: "primary" | "secondary";
+  external?: boolean;
+}
+
+const {
+  href,
+  variant = "primary",
+  external,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<Link
+  noUnderline
+  noHoverEffect
+  href={href}
+  external={external}
+  class:list={[
+    "group -skew-x-8 rounded-full px-4 py-1 transition-transform hover:skew-x-8",
+    variant === "primary"
+      ? "bg-blue-500 text-white hover:bg-blue-800"
+      : "border hover:bg-blue-500 hover:text-white",
+    className,
+  ]}
+  {...rest}
+>
+  <span
+    class="flex skew-x-8 items-center gap-2 whitespace-nowrap transition-transform group-hover:-skew-x-8"
+  >
+    <slot />
+  </span>
+</Link>

@@ -1,9 +1,25 @@
 ---
 import { Icon } from "astro-icon/components";
-import Time from "./Time.astro";
-import { formatDate, formatWeekdayDateTime } from "../utils/date";
+import type { CollectionEntry } from "astro:content";
 
-const { event } = Astro.props;
+import Time from "./Time.astro";
+import {
+  formatDate,
+  formatWeekdayDateTime,
+  type DateFormatter,
+} from "../utils/date";
+
+interface Props {
+  event: CollectionEntry<"event">;
+  /** Overrides the start-date format — past events pass formatDate, since the
+   *  weekday and time are less relevant once the event has passed. */
+  startDateFormat?: DateFormatter;
+}
+
+const { event, startDateFormat } = Astro.props;
+
+const dateFormat =
+  startDateFormat ?? (event.data.endDate ? formatDate : formatWeekdayDateTime);
 ---
 
 <>{
@@ -12,7 +28,7 @@ const { event } = Astro.props;
       <Icon name="circum:calendar-date" class="-translate-y-0.5" size={32} />
       <Time
         date={event.data.startDate}
-        format={event.data.endDate ? formatDate : formatWeekdayDateTime}
+        format={dateFormat}
         class="first-letter:uppercase"
       />
       {event.data.endDate && (

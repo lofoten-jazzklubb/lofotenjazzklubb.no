@@ -1,10 +1,8 @@
 ---
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
-import { isFuture, isPast } from "date-fns";
 
 import Card from "../components/Card.astro";
-import Details from "../components/Details.astro";
 import Divider from "../components/Divider.astro";
 import EventCardSlots from "../components/EventCardSlots.astro";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
@@ -13,15 +11,20 @@ import Layout from "../layouts/Layout.astro";
 import "../styles/global.css";
 
 import LogoImage from "../assets/images/lofoten-jazzklubb.png";
+import { formatDate } from "../utils/date";
+import { isUpcoming } from "../utils/events";
 
 const allEvents = (await getCollection("event")).sort(
   (a, b) => a.data.startDate.valueOf() - b.data.startDate.valueOf(),
 );
 
-const pastEvents = allEvents.filter((event) => isPast(event.data.startDate));
 const futureEvents = allEvents.filter((event) =>
-  isFuture(event.data.startDate),
+  isUpcoming(event.data.startDate),
 );
+// Newest first — a past event is more relevant the more recent it is.
+const pastEvents = allEvents
+  .filter((event) => !isUpcoming(event.data.startDate))
+  .sort((a, b) => b.data.startDate.valueOf() - a.data.startDate.valueOf());
 ---
 
 <Layout title={SITE_TITLE} description={SITE_DESCRIPTION}>
@@ -64,24 +67,26 @@ const futureEvents = allEvents.filter((event) =>
         pastEvents.length > 0 && (
           <>
             <Divider class="mt-32 mb-20" variant="big-blue" />
-            <Details label="Tidligere arrangementer">
-              <ul class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-8">
-                {pastEvents.map((event, index) => (
-                  <>
-                    <Card
-                      href={`/arrangement/${event.id}/`}
-                      title={event.data.title}
-                      image={event.data.heroImage}
-                    >
-                      <EventCardSlots event={event} />
-                    </Card>
-                    {index !== pastEvents.length - 1 && (
-                      <Divider class="mb-5 md:hidden" variant="big-blue" />
-                    )}
-                  </>
-                ))}
-              </ul>
-            </Details>
+            <h3 class="mb-4 text-2xl">Tidligere arrangementer</h3>
+            <ul class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-8">
+              {pastEvents.map((event, index) => (
+                <>
+                  <Card
+                    href={`/arrangement/${event.id}/`}
+                    title={event.data.title}
+                    image={event.data.heroImage}
+                  >
+                    <EventCardSlots
+                      event={event}
+                      startDateFormat={formatDate}
+                    />
+                  </Card>
+                  {index !== pastEvents.length - 1 && (
+                    <Divider class="mb-5 md:hidden" variant="big-blue" />
+                  )}
+                </>
+              ))}
+            </ul>
           </>
         )
       }

@@ -41,6 +41,7 @@ const event = defineCollection({
       endDate: z.coerce.date().optional(),
       venue: z.string(),
       ticketUrl: z.string().url().optional(),
+      facebookUrl: z.string().url().optional(),
       heroImage: z.optional(image()),
       authors: z.array(z.string()).optional(),
     }),
