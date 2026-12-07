@@ -38,7 +38,13 @@ const event = defineCollection({
       pubDate: z.coerce.date(),
       updatedDate: z.coerce.date().optional(),
       startDate: z.coerce.date(),
-      endDate: z.coerce.date().optional(),
+      // PagesCMS writes `endDate: ""` when the field is left empty, so strip
+      // empty values before coercing to a Date.
+      endDate: z
+        .preprocess(
+          (v) => (v === "" || v == null ? undefined : v),
+          z.coerce.date().optional(),
+        ),
       venue: z.string(),
       ticketUrl: z.string().url().optional(),
       facebookUrl: z.string().url().optional(),
